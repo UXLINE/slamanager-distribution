@@ -1,0 +1,53 @@
+{% if catalogs %}<section class="card asset mb-3"><div class="card-header main-header"><h2 class="card-title">Mes bases · {{ entity }}</h2></div>
+<div class="list-group list-group-flush">{% for c in catalogs %}<div class="list-group-item d-flex gap-2 align-items-center flex-wrap">
+<strong>{{ c.catalog_key }}</strong><span class="text-secondary">v{{ c.revision }}</span>
+<a class="btn btn-sm ms-auto" href="{{ url }}?page=catalog&amp;id={{ c.id }}#import">Gérer la base</a>
+<a class="btn btn-sm btn-outline-primary" href="{{ url }}?page=home&amp;id={{ c.id }}">Ouvrir</a></div>{% endfor %}</div></section>{% endif %}
+{% for source,heading in {'severity':'Support · Incidents','socle':'SLA et OLA récurrents'} %}
+<form class="card asset mb-3" method="post" id="{{ source }}">
+<div class="card-header main-header"><h2 class="card-title"><i class="ti ti-books me-2"></i>{{ heading }}</h2><span class="ms-auto">{{ source == 'severity' ? '4 règles · 7 SLA' : '11 SLA · 5 OLA' }}</span></div>
+{% include '@slamanager/hidden.html.twig' %}<input type="hidden" name="op" value="prepare"><input type="hidden" name="source" value="{{ source }}">
+<fieldset class="m-0 p-0 border-0" {{ not can_import ? 'disabled' }}>
+{% if source == 'severity' %}
+<div class="table-responsive"><table class="table card-table table-vcenter">
+<thead><tr><th>Sévérité</th><th>Priorité GLPI</th><th>GTI · Prise en charge</th><th>GTR · Résolution</th></tr></thead>
+<tbody>{% for k,r in severity %}<tr><td><strong>{{ r.name|replace({'Incident ':''}) }}</strong></td>
+<td>{{ {5:'Très haute',4:'Haute',3:'Moyenne',2:'Basse'}[r.priority] }}</td>
+{% for t in ['gti','gtr'] %}<td>{% if r.targets[t] is defined %}{% set v=r.targets[t] %}<label class="form-check mb-0"><input type="checkbox" class="form-check-input" checked name="picked[]" value="{{ k }}-{{ t }}" aria-label="{{ k }} {{ t }}"><span class="form-check-label fw-bold">{{ v.duration }} {{ v.unit == 'minute' ? 'min' : 'h' }}</span></label>{% else %}<span class="text-secondary">Best effort</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+<div class="card-body border-top text-secondary">Mail et portail · Incidents uniquement. En S4, aucune échéance de prise en charge. Vérifiez le calendrier ouvré avant publication.</div>
+{% else %}
+<div class="card-body row g-3">{% for kind in ['SLA','OLA'] %}<div class="col-lg-6"><h3>{{ kind == 'SLA' ? 'SLA client' : 'OLA internes' }}</h3>
+{% for ref,entry in socle %}{% set v=entry[3] %}{% if v.kind == kind %}
+<div class="border-bottom py-2">
+<label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="picked[]" value="{{ ref }}" {{ kind == 'SLA' and ref != 'susp' ? 'checked' }}>
+<span class="form-check-label d-flex gap-2"><span>{{ entry[0] }} · {{ v.metric == 'TTO' ? 'Prise en charge' : 'Résolution' }}</span>
+<strong class="ms-auto">{{ v.duration }} {{ {'minute':'min','hour':'h','day':'j','month':'mois'}[v.unit] }}</strong></span></label>
+{% if major >= 12 and kind == 'OLA' %}<input class="form-control mt-1" name="groups[{{ ref }}]" aria-label="Groupe {{ entry[0] }} {{ ref }}" placeholder="Chemin du groupe support">{% endif %}</div>
+{% endif %}{% endfor %}</div>{% endfor %}</div>
+<p class="px-3 small text-secondary">La suspension et le niveau 3 sont des variantes. Si deux règles couvrent le même engagement, précisez leurs critères avant de déployer.</p>
+{% endif %}
+{% if can_import %}<div class="card-footer sm-filters">
+<label class="form-label">Nom de la nouvelle base<input class="form-control" name="key" required pattern="[a-z0-9][a-z0-9_.\-]{0,62}" value="{{ source == 'severity' ? 'support-incidents' : 'socle-support' }}"></label>
+<label class="form-label">Calendrier GLPI<input name="calendar" required class="form-control" value="ticket" list="choices-{{ source }}"><datalist id="choices-{{ source }}"><option value="ticket">Calendrier du ticket</option><option value="24x7">En continu</option></datalist></label>
+<button class="btn btn-primary">Préparer les règles sélectionnées</button></div>{% endif %}
+</fieldset></form>
+{% endfor %}
+<section id="import">
+{% if row is defined %}<div class="card mb-3"><div class="card-header"><h2 class="card-title">{{ row.catalog_key }} · v{{ row.revision }}</h2></div><div class="card-body"><p>{{ rules|length }} règle(s) dans le brouillon.</p><div class="btn-list">
+{% if can_export %}
+<form method="post" action="{{ url }}?page=catalog&amp;id={{ row.id }}">
+  {% include '@slamanager/hidden.html.twig' %}
+  <input type="hidden" name="op" value="export">
+  <button class="btn btn-outline-primary"><i class="ti ti-download me-1"></i>Exporter le JSON</button>
+</form>
+{% endif %}{% if nav.rules is defined %}<a class="btn btn-primary" href="{{ url }}?page=rules&amp;id={{ row.id }}">Relire les règles</a>{% endif %}</div></div></div>{% endif %}
+{% if can_import and (row is not defined or can_edit) %}<form class="card mb-3" method="post" enctype="multipart/form-data"><div class="card-header"><h2 class="card-title">{{ row is defined ? 'Importer une révision' : 'Importer un référentiel' }}</h2></div><div class="card-body">
+  {% include '@slamanager/hidden.html.twig' %}<input type="hidden" name="op" value="import">
+  <label class="form-label">Clé du référentiel<input class="form-control" name="key" pattern="[a-z0-9][a-z0-9_.\-]{0,62}" value="{{ row.catalog_key|default('') }}" {{ row is defined ? 'readonly' }} required placeholder="support-reseau"></label>
+  <label class="form-label">Base SLA au format JSON ou CSV<input type="file" name="source" required accept=".csv,.json" class="form-control"></label>
+  <p class="form-hint">UTF-8, 512 Kio maximum. Pour le CSV, utilisez un point-virgule et le modèle par règle ou par objectif. Les modèles JSON 1.0 arrivent désactivés pour la revue des critères et des calendriers.</p>
+  {% if row is defined %}<label class="form-label">Si deux modifications touchent le même champ<select name="choice" class="form-select"><option value="">Signaler le conflit</option><option value="local">Conserver le champ du brouillon</option><option value="incoming">Prendre le champ du nouvel import</option></select></label>{% endif %}
+  <div class="btn-list"><button class="btn btn-primary">Générer le brouillon</button><a class="btn btn-link" href="{{ url }}?page=catalog&amp;example=csv">CSV par objectif</a><a class="btn btn-link" href="{{ url }}?page=catalog&amp;example=matrix">CSV par règle</a><a class="btn btn-link" href="{{ url }}?page=catalog&amp;example=json">Exemple OLA GLPI 12</a></div>
+</div></form>{% if has_legacy and row is not defined %}<form class="card card-body" method="post">{% include '@slamanager/hidden.html.twig' %}<input type="hidden" name="op" value="legacy"><input type="hidden" name="key" value="historique"><h3>Modèles de la version 1.x</h3><p>Copier les modèles de l’entité dans un brouillon à vérifier.</p><button class="btn">Reprendre la base historique</button></form>{% endif %}{% endif %}
+</section>

@@ -1,0 +1,27 @@
+<link rel="stylesheet" href="{{ base }}/css/slamanager.css">
+<section class="slamanager container-xl mb-4" aria-label="SLA/OLA Manager">
+  <header class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-3"><div><div class="text-secondary small">SLA/OLA Manager</div><h1 class="page-title">{{ title }}</h1></div><div class="text-secondary"><i class="ti ti-building me-1" aria-hidden="true"></i>{{ entity|default('Entité active') }} · GLPI {{ major }}</div></header>
+  <nav aria-label="Navigation SLA/OLA Manager" class="nav nav-tabs mb-3">
+    {% set active = page in ['rules','deploy'] and nav.home is defined ? 'home' : page %}
+    {% for k,item in nav %}
+      {% if k in ['home','catalog','report','settings'] or (nav.home is not defined and k in ['rules','deploy']) %}
+      <a class="nav-link {{ active == k ? 'active' }} {{ k == 'settings' ? 'ms-auto' }}" {{ active == k ? 'aria-current="page"' }} href="{{ url }}?page={{ k }}"><i class="ti {{ item[1] }} me-1" aria-hidden="true"></i>{{ item[0] }}</a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+  {% if error is defined %}<div class="alert alert-warning" role="alert">{{ error }}</div><a class="btn btn-outline-secondary" href="{{ url }}?page={{ page }}{% if row.id is defined %}&amp;id={{ row.id }}{% endif %}">Revenir à l’écran</a>
+  {% else %}
+    {% if page in ['home','rules','deploy'] and catalogs %}
+    <form method="get" class="d-flex align-items-center flex-wrap gap-2 mb-3">
+      <input type="hidden" name="page" value="{{ page }}">
+      <label for="sm-set" class="form-label mb-0">Base de l’entité</label>
+      <select class="form-select w-auto" name="id" id="sm-set">{% for c in catalogs %}<option value="{{ c.id }}" {{ c.id == row.id|default(0) ? 'selected' }}>{{ c.catalog_key }} · v{{ c.revision }}</option>{% endfor %}</select>
+      <button class="btn">Ouvrir</button>
+      {% if page != 'home' and nav.home is defined %}<a class="btn btn-link" href="{{ url }}?page=home&amp;id={{ row.id }}">Retour à la mise en place</a>{% endif %}
+      {% if nav.deploy is defined and page != 'deploy' %}<a class="btn btn-link ms-auto" href="{{ url }}?page=deploy&amp;id={{ row.id }}">Historique et retour arrière</a>{% endif %}
+    </form>
+    {% endif %}
+    {% include '@slamanager/' ~ page ~ '.html.twig' %}
+  {% endif %}
+</section>
+<script src="{{ base }}/js/slamanager.js" defer></script>

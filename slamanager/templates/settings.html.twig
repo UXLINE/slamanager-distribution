@@ -1,0 +1,14 @@
+<form class="card" method="post"><div class="card-header"><h2 class="card-title">Paramètres de l’entité</h2></div><div class="card-body">
+{% include '@slamanager/hidden.html.twig' %}<input type="hidden" name="op" value="settings"><input type="hidden" name="settings_hash" value="{{ settings_hash }}">
+<fieldset {{ can_config ? '' : 'disabled' }}><legend class="h3">Couleurs des graphiques</legend><p class="text-secondary">Une valeur vide suit le thème GLPI, y compris lors du passage en mode sombre. Saisissez une couleur ou utilisez le sélecteur pour personnaliser une série.</p>
+<div class="sm-grid">{% for k,label in series_names %}<label class="form-label">{{ label }}<span class="d-flex gap-2"><input class="form-control" data-sla-value="{{ k }}" name="colors[{{ k }}]" value="{{ prefs.colors[k] }}" pattern="#[a-fA-F0-9]{6}" maxlength="7" placeholder="Thème GLPI"><input class="form-control form-control-color" type="color" data-sla-picker="{{ k }}" aria-label="Choisir la couleur de {{ label }}"></span></label>{% endfor %}</div>
+<h3 class="mt-3">Groupes support</h3><p class="text-secondary">Indiquez un chemin complet GLPI par ligne.</p><div class="sm-grid">{% for l,names in levels %}<label class="form-label">Groupes N{{ l }}<textarea class="form-control" name="level{{ l }}" rows="3">{{ names|join('\n') }}</textarea></label>{% endfor %}</div>
+<h3 class="mt-3">Seuils de pilotage</h3><div class="sm-grid">{% for k,label in kpi_names %}<label class="form-label">{{ label }} (%)<input class="form-control" type="number" min="0" max="100" step="0.1" name="thresholds[{{ k }}]" value="{{ prefs.thresholds[k] }}" required></label>{% endfor %}</div>
+<h3 class="mt-4" id="limits">Seuils d’alerte des tuiles SLA et OLA</h3>
+<p>Les seuils sont des pourcentages de respect des délais. En dessous du troisième seuil, la tuile devient critique. Laissez les trois cases d’une ligne vides pour appliquer les seuils communs.</p>
+<div class="table-responsive"><table class="table table-vcenter"><thead><tr><th>Engagement</th><th>Conforme à partir de</th><th>Sous cible à partir de</th><th>Alerte à partir de</th></tr></thead>
+<tbody>{% for ref,tile in {'common':{'name':'Seuils communs'}}|merge(tiles) %}
+<tr><th>{{ tile.name }} {{ tile.group|default('') }}</th>
+{% for i in [0,1,2] %}<td><input type="number" class="form-control" min="0" max="100" step="1" name="limits[{{ ref }}][]" aria-label="{{ tile.name }} · seuil {{ i+1 }}" placeholder="{{ prefs.limits.common[i] }}" value="{{ prefs.limits[ref][i] is defined ? prefs.limits[ref][i] : '' }}" {{ ref=='common' ? 'required' }}></td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<input type="hidden" name="complete" value="1">
+{% if can_config %}<button class="btn btn-primary mt-3">Enregistrer les paramètres</button>{% endif %}</fieldset></div></form>

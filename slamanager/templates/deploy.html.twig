@@ -1,0 +1,35 @@
+{% if row is defined %}<div class="card mb-3"><div class="card-header"><h2 class="card-title">{{ row.catalog_key }} · Déploiement</h2></div><div class="card-body">
+  {% if labels is defined %}
+    <h3>Intitulés des tickets</h3>
+    {% if labels.changes %}
+      <p>Cette modification concerne les engagements publiés, y compris sur les tickets existants. Les délais, les échéances et les affectations restent identiques.</p>
+      <div class="table-responsive"><table class="table table-vcenter">
+        <thead><tr><th>Engagement</th><th>Intitulé actuel</th><th>Nouvel intitulé</th></tr></thead>
+        <tbody>{% for v in labels.changes %}<tr><td>{{ v.class }} #{{ v.id }}</td><td class="text-secondary">{{ v.before }}</td><td><strong>{{ v.name }}</strong></td></tr>{% endfor %}</tbody>
+      </table></div>
+      <form method="post" class="mt-3">
+        {% include '@slamanager/hidden.html.twig' %}
+        <input type="hidden" name="op" value="labels"><input type="hidden" name="digest" value="{{ labels.digest }}">
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="ack" required><span class="form-check-label">Je confirme les nouveaux intitulés.</span></label>
+        <button class="btn btn-primary">Appliquer les intitulés</button>
+      </form>
+    {% else %}<div class="alert alert-success">Les intitulés des engagements publiés sont à jour.</div>{% endif %}
+  {% elseif plan is not defined %}<p>Vérifiez les correspondances, les chevauchements et les changements proposés pour la révision {{ row.revision }}.</p><a class="btn btn-primary" href="{{ url }}?page=deploy&amp;id={{ row.id }}&amp;simulate=1">Simuler la révision</a>
+  {% else %}<h3>Simulation de la révision {{ row.revision }}</h3>
+  <div class="table-responsive"><table class="table"><thead><tr><th>Règle</th><th>Changement logique</th><th>Objectifs après publication</th></tr></thead><tbody>
+  {% for k,change in plan.diff %}<tr><th>{{ plan.planned[k].name|default(k) }}{% for field,value in plan.planned[k].criteria|default([]) %}<div class="text-secondary small">{{ {'type':'Type','priority':'Priorité GLPI','status':'Statut','itilcategories_id':'Catégorie'}[field]|default(field) }} · {{ value }}</div>{% endfor %}</th><td>{{ change }}</td><td>{% for t,v in plan.planned[k].targets|default([]) %}<div>{{ plan.labels[k][t] }} <span class="text-secondary">· {{ v.calendar }}</span>{% if v.group %} · {{ v.group }}{% endif %}</div>{% else %}Aucune affectation{% endfor %}</td></tr>{% else %}<tr><td colspan="3">Aucune règle active.</td></tr>{% endfor %}</tbody></table></div>
+  {% for note in plan.notes %}<div class="alert alert-warning">{{ note }}</div>{% endfor %}
+  <details class="my-3"><summary>Tester un ticket fictif</summary><form method="get" class="my-2">{% for k,v in {'page':'deploy','simulate':1,'id':row.id} %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}<div class="sm-grid">
+  <label class="form-label">Événement<select class="form-select" name="test_event"><option value="1">Création</option><option value="2">Modification</option></select></label>
+  <label class="form-label">Type<select class="form-select" name="test_type"><option value="1">Incident</option><option value="2">Demande</option></select></label>
+  <label class="form-label">Priorité GLPI<input class="form-control" type="number" min="1" max="6" name="test_priority" value="5" required></label>
+  <label class="form-label">Statut<select class="form-select" name="test_status">{% for k,v in {1:"Nouveau",2:"Attribué",3:"Planifié",4:"En attente",5:"Résolu",6:"Clos"} %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+  <label class="form-label">Catégorie ITIL<input class="form-control" name="test_category" placeholder="Chemin complet"></label></div><button class="btn">Tester les critères du brouillon</button></form></details>
+  {% if sample is defined %}<div class="alert alert-info d-block">Règles correspondantes du brouillon : {% for r in sample %}<div>{{ r.name }}{% for v in r.targets %} · {{ v.kind }} {{ v.metric }} {{ v.group }}{% endfor %}</div>{% else %}aucune.{% endfor %}</div>{% endif %}
+  {% if plan.changed and can_publish %}<form method="post">{% include '@slamanager/hidden.html.twig' %}<input type="hidden" name="digest" value="{{ plan.digest }}"><input type="hidden" name="op" value="publish">
+  <label class="form-check"><input class="form-check-input" type="checkbox" name="ack" required><span class="form-check-label">Je valide les changements et les alertes. Le nouveau lot sera placé à la fin des règles GLPI, dans l’ordre du brouillon. Les anciennes règles gérées seront désactivées.</span></label>
+  <button class="btn btn-primary">Publier la révision</button></form>{% elseif not plan.changed %}<p class="text-secondary">Aucun changement à publier.</p>{% endif %}
+  {% endif %}</div></div>
+  <div class="card"><div class="card-header"><h2 class="card-title">Historique du référentiel</h2></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Date</th><th>Révision</th><th>Opération</th><th>Utilisateur GLPI</th></tr></thead><tbody>{% for e in history %}<tr><td>{{ e.date_creation }}</td><td>v{{ e.revision }}</td><td>{{ {'import':'Import','export':'Export JSON','labels':'Intitulés des tickets','edit':'Modification','publish':'Publication','rollback':'Retour arrière'}[e.event] }}</td><td>#{{ e.users_id }}</td></tr>{% endfor %}</tbody></table></div>
+  {% if rollback|default(0) and can_publish %}<details class="card-footer"><summary>Annuler la dernière publication</summary><form method="post" class="mt-2">{% include '@slamanager/hidden.html.twig' %}<input type="hidden" name="op" value="rollback"><input type="hidden" name="batch" value="{{ rollback }}"><label class="form-check"><input class="form-check-input" name="ack" type="checkbox" required>Rétablir les règles de la publication précédente pour les futures affectations.</label><button class="btn btn-outline-danger">Confirmer le retour arrière</button></form></details>{% endif %}</div>
+{% else %}<p>Aucun référentiel à simuler dans cette entité.</p>{% endif %}

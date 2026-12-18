@@ -1,0 +1,8 @@
+<form action="{{ url }}" method="post" class="card">
+  <div class="card-header"><h3 class="card-title">Droits SLA/OLA Manager</h3></div>
+  <div class="card-body"><p>La lecture du tableau de bord ouvre le plugin. Accorder ensuite la lecture des espaces nécessaires et la modification pour leurs opérations d’écriture. Publier requiert aussi les droits GLPI sur les règles et les niveaux de service.</p>
+    <input type="hidden" name="id" value="{{ id }}"><input type="hidden" name="context" value="{{ token }}"><input type="hidden" name="_glpi_csrf_token" value="{{ csrf }}">
+    <table class="table"><thead><tr><th>Fonction</th><th>Lire</th><th>Modifier</th></tr></thead><tbody>
+    {% for row in matrix %}<tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td><input class="form-check-input" type="checkbox" name="rights[{{ row.name }}][{{ cell.bit }}]" value="1" aria-label="{{ row.label }} : {{ loop.first ? 'lire' : 'modifier' }}" {{ cell.checked ? 'checked' }} {{ editable and cell.editable ? '' : 'disabled' }}></td>{% endfor %}{% if row.cells|length == 1 %}<td class="text-secondary">Sans objet</td>{% endif %}</tr>{% endfor %}
+    </tbody></table>{% if editable %}<button class="btn btn-primary">Enregistrer les droits</button>{% endif %}</div>
+</form>

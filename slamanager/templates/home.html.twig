@@ -1,0 +1,41 @@
+{% if row is not defined %}
+<section class="card asset mb-3">
+  <div class="card-header main-header"><h2 class="card-title">Choisissez une base pour commencer</h2></div>
+  <div class="card-body row g-3">
+  {% for option in [['severity','Support · Incidents','4 sévérités et 7 délais de prise en charge et de résolution'],['socle','SLA et OLA récurrents','11 SLA et 5 OLA à combiner selon vos besoins'],['import','Importer une base','JSON, CSV ou reprise des modèles historiques']] %}
+    <div class="col-lg-4"><a class="card card-link card-body h-100" href="{{ url }}?page=catalog#{{ option[0] }}"><h3>{{ option[1] }} <i class="ti ti-arrow-right"></i></h3><span class="text-secondary">{{ option[2] }}</span></a></div>
+  {% endfor %}
+  </div>
+</section>
+<p class="text-secondary">Préparez vos règles, vérifiez la simulation puis confirmez la publication dans {{ entity }}.</p>
+{% else %}
+<section class="card asset mb-3">
+<div class="card-header main-header d-flex flex-wrap gap-2"><h2 class="card-title">{{ row.catalog_key }} · Brouillon v{{ row.revision }}</h2><span class="ms-auto">{{ published ? 'Une version est publiée' : 'Aucune version publiée' }}</span>
+{% if published and can_publish %}<a class="btn btn-sm btn-outline-primary" href="{{ url }}?page=deploy&amp;id={{ row.id }}&amp;labels=1"><i class="ti ti-tags me-1"></i>Intitulés des tickets</a>{% endif %}</div>
+<form method="post">
+{% include '@slamanager/hidden.html.twig' %}<input type="hidden" name="op" value="matrix">
+{% if can_edit %}
+<div class="card-body border-bottom sm-filters">
+  <label class="form-label">Calendrier des règles cochées<input class="form-control" name="calendar" placeholder="Conserver les calendriers" list="sm-cal"></label>
+  <datalist id="sm-cal"><option value="ticket">Calendrier du ticket</option><option value="24x7">En continu</option></datalist>
+  {% if major >= 12 %}<label class="form-label">Groupe commun aux OLA cochées<input class="form-control" name="group" placeholder="Conserver les groupes"></label>{% endif %}
+  <div class="small text-secondary">Laissez vide pour conserver les valeurs de chaque ligne. Utilisez le nom complet du calendrier GLPI, ticket ou 24x7.</div>
+</div>
+{% endif %}
+<div class="table-responsive"><table class="table table-vcenter card-table">
+<thead><tr><th>Inclure</th><th>Règle</th><th>Priorité GLPI</th><th>Prise en charge</th><th>Résolution</th><th>Calendrier</th><th></th></tr></thead>
+<tbody>{% for k,r in rules %}
+<tr><td><input aria-label="Inclure {{ r.name }}" class="form-check-input" type="checkbox" name="enabled[{{ k }}]" value="1" {{ r.enabled ? 'checked' }} {{ not can_edit ? 'disabled' }}></td>
+<td><strong>{{ r.name }}</strong><div class="text-secondary small">{{ ['Tous types','Incident','Demande'][r.type] }} · {{ ['','Création','Modification','Création et modification'][r.event] }}{% if r.status %} · {{ ['','Nouveau','Attribué','Planifié','En attente','Résolu','Clos'][r.status] }}{% endif %} {{ r.category }}</div></td>
+<td>{{ ['Toutes','Très basse','Basse','Moyenne','Haute','Très haute','Majeure'][r.priority] }}</td>
+{% for metric in ['TTO','TTR'] %}<td>
+{% for t in r.targets|filter(t => t.metric == metric) %}<div>{{ t.kind }} <strong>{{ t.duration }} {{ {'minute':'min','hour':'h','day':'j','month':'mois'}[t.unit] }}</strong>{% if t.kind == 'OLA' and major >= 12 %}<small class="d-block text-secondary">{{ t.group ?: 'Groupe à choisir' }}</small>{% endif %}</div>
+{% else %}{{ k ends with '-s4' and metric == 'TTO' ? 'Best effort' : 'Aucun' }}{% endfor %}</td>{% endfor %}
+<td>{% set seen = [] %}{% for t in r.targets %}{% if t.calendar not in seen %}<div>{{ t.calendar == '?' ? 'À choisir' : t.calendar }}</div>{% set seen = seen|merge([t.calendar]) %}{% endif %}{% endfor %}</td>
+<td>{% if nav.rules is defined %}<a class="btn btn-sm" href="{{ url }}?page=rules&amp;id={{ row.id }}&amp;rule={{ k }}">{{ can_edit ? 'Modifier' : 'Consulter' }}</a>{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+<div class="card-footer d-flex gap-2 align-items-center flex-wrap">
+{% if can_edit %}<input type="hidden" name="complete" value="1"><button class="btn">Enregistrer le brouillon</button>{% endif %}
+{% if nav.deploy is defined %}{% if can_edit %}<button class="btn btn-primary ms-auto" name="review" value="1">Enregistrer et vérifier</button>{% else %}<a class="btn btn-primary ms-auto" href="{{ url }}?page=deploy&amp;id={{ row.id }}&amp;simulate=1">Vérifier avant publication</a>{% endif %}{% endif %}
+</div></form></section>
+{% endif %}

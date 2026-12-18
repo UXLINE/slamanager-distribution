@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "rules": {
+    "incident-reseau": {
+      "name": "Incident réseau critique", "enabled": 1, "order": 10, "event": 1, "type": 1, "priority": 5, "category": "",
+      "targets": {
+        "client": {"kind":"SLA","metric":"TTR","duration":4,"unit":"hour","calendar":"24x7","group":""},
+        "qualification": {"kind":"OLA","metric":"TTO","duration":15,"unit":"minute","calendar":"24x7","group":"Support N1"},
+        "expertise": {"kind":"OLA","metric":"TTR","duration":2,"unit":"hour","calendar":"24x7","group":"Réseau N2"}
+      }
+    }
+  }
+}

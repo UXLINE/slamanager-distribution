@@ -1,0 +1,329 @@
+{
+  "version": 2,
+  "rules": {
+    "incident-p6": {
+      "name": "[SLA] Incident Majeur, Priorité 6",
+      "enabled": 0,
+      "order": 10,
+      "event": 3,
+      "type": 1,
+      "priority": 6,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "sla-ttr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 1,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        },
+        "sla-tto": {
+          "kind": "SLA",
+          "metric": "TTO",
+          "duration": 15,
+          "unit": "minute",
+          "calendar": "?",
+          "group": ""
+        },
+        "ola-tto": {
+          "kind": "OLA",
+          "metric": "TTO",
+          "duration": 15,
+          "unit": "minute",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "incident-p5": {
+      "name": "[SLA] Incident Très haute priorité, Priorité 5",
+      "enabled": 0,
+      "order": 20,
+      "event": 3,
+      "type": 1,
+      "priority": 5,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "sla-ttr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 2,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        },
+        "sla-tto": {
+          "kind": "SLA",
+          "metric": "TTO",
+          "duration": 15,
+          "unit": "minute",
+          "calendar": "?",
+          "group": ""
+        },
+        "ola-tto": {
+          "kind": "OLA",
+          "metric": "TTO",
+          "duration": 15,
+          "unit": "minute",
+          "calendar": "?",
+          "group": ""
+        },
+        "ola-ttr": {
+          "kind": "OLA",
+          "metric": "TTR",
+          "duration": 8,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "incident-p4": {
+      "name": "[SLA] Incident Haute priorité, Priorité 4",
+      "enabled": 0,
+      "order": 30,
+      "event": 3,
+      "type": 1,
+      "priority": 4,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "sla-ttr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 4,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        },
+        "sla-tto": {
+          "kind": "SLA",
+          "metric": "TTO",
+          "duration": 30,
+          "unit": "minute",
+          "calendar": "?",
+          "group": ""
+        },
+        "ola-ttr": {
+          "kind": "OLA",
+          "metric": "TTR",
+          "duration": 8,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        },
+        "ola-tto": {
+          "kind": "OLA",
+          "metric": "TTO",
+          "duration": 30,
+          "unit": "minute",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "incident-p3": {
+      "name": "[SLA] Incident Priorité moyenne, Priorité 3",
+      "enabled": 0,
+      "order": 40,
+      "event": 3,
+      "type": 1,
+      "priority": 3,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "sla-ttr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 8,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        },
+        "sla-tto": {
+          "kind": "SLA",
+          "metric": "TTO",
+          "duration": 1,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        },
+        "ola-ttr": {
+          "kind": "OLA",
+          "metric": "TTR",
+          "duration": 4,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        },
+        "ola-tto": {
+          "kind": "OLA",
+          "metric": "TTO",
+          "duration": 30,
+          "unit": "minute",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "incident-p2": {
+      "name": "[SLA] Incident Basse priorité, Priorité 2",
+      "enabled": 0,
+      "order": 50,
+      "event": 3,
+      "type": 1,
+      "priority": 2,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "sla-ttr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 3,
+          "unit": "day",
+          "calendar": "?",
+          "group": ""
+        },
+        "ola-ttr": {
+          "kind": "OLA",
+          "metric": "TTR",
+          "duration": 4,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "incident-p1": {
+      "name": "[SLA] Incident Très basse priorité, Priorité 1",
+      "enabled": 0,
+      "order": 60,
+      "event": 3,
+      "type": 1,
+      "priority": 1,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "sla-ttr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 5,
+          "unit": "day",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "demande": {
+      "name": "[SLA] Demande de service",
+      "enabled": 0,
+      "order": 70,
+      "event": 3,
+      "type": 2,
+      "priority": 0,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "sla-ttr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 2,
+          "unit": "day",
+          "calendar": "?",
+          "group": ""
+        },
+        "ola-ttr": {
+          "kind": "OLA",
+          "metric": "TTR",
+          "duration": 4,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "attente": {
+      "name": "[SLA] Incident avec suspension, En attente",
+      "enabled": 0,
+      "order": 80,
+      "event": 3,
+      "type": 1,
+      "priority": 0,
+      "status": 4,
+      "category": "",
+      "targets": {
+        "sla-ttr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 8,
+          "unit": "hour",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "expertise-p4": {
+      "name": "[OLA] Escalade N3, Incidents critiques",
+      "enabled": 0,
+      "order": 90,
+      "event": 3,
+      "type": 1,
+      "priority": 4,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "ola-ttr": {
+          "kind": "OLA",
+          "metric": "TTR",
+          "duration": 2,
+          "unit": "day",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "expertise-p5": {
+      "name": "[OLA] Escalade N3, Incidents critiques",
+      "enabled": 0,
+      "order": 90,
+      "event": 3,
+      "type": 1,
+      "priority": 5,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "ola-ttr": {
+          "kind": "OLA",
+          "metric": "TTR",
+          "duration": 2,
+          "unit": "day",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    },
+    "expertise-p6": {
+      "name": "[OLA] Escalade N3, Incidents critiques",
+      "enabled": 0,
+      "order": 90,
+      "event": 3,
+      "type": 1,
+      "priority": 6,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "ola-ttr": {
+          "kind": "OLA",
+          "metric": "TTR",
+          "duration": 2,
+          "unit": "day",
+          "calendar": "?",
+          "group": ""
+        }
+      }
+    }
+  }
+}

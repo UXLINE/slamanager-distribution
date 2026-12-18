@@ -1,0 +1,109 @@
+{
+  "version": 2,
+  "rules": {
+    "support-s1": {
+      "name": "Incident S1 · Bloquant avec impact business",
+      "enabled": 1,
+      "order": 10,
+      "event": 3,
+      "type": 1,
+      "priority": 5,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "gti": {
+          "kind": "SLA",
+          "metric": "TTO",
+          "duration": 20,
+          "unit": "minute",
+          "calendar": "ticket",
+          "group": ""
+        },
+        "gtr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 4,
+          "unit": "hour",
+          "calendar": "ticket",
+          "group": ""
+        }
+      }
+    },
+    "support-s2": {
+      "name": "Incident S2 · Bloquant sans impact business",
+      "enabled": 1,
+      "order": 20,
+      "event": 3,
+      "type": 1,
+      "priority": 4,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "gti": {
+          "kind": "SLA",
+          "metric": "TTO",
+          "duration": 1,
+          "unit": "hour",
+          "calendar": "ticket",
+          "group": ""
+        },
+        "gtr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 8,
+          "unit": "hour",
+          "calendar": "ticket",
+          "group": ""
+        }
+      }
+    },
+    "support-s3": {
+      "name": "Incident S3 · Majeur non bloquant",
+      "enabled": 1,
+      "order": 30,
+      "event": 3,
+      "type": 1,
+      "priority": 3,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "gti": {
+          "kind": "SLA",
+          "metric": "TTO",
+          "duration": 2,
+          "unit": "hour",
+          "calendar": "ticket",
+          "group": ""
+        },
+        "gtr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 16,
+          "unit": "hour",
+          "calendar": "ticket",
+          "group": ""
+        }
+      }
+    },
+    "support-s4": {
+      "name": "Incident S4 · Mineur non bloquant · GTI Best effort",
+      "enabled": 1,
+      "order": 40,
+      "event": 3,
+      "type": 1,
+      "priority": 2,
+      "status": 0,
+      "category": "",
+      "targets": {
+        "gtr": {
+          "kind": "SLA",
+          "metric": "TTR",
+          "duration": 48,
+          "unit": "hour",
+          "calendar": "ticket",
+          "group": ""
+        }
+      }
+    }
+  }
+}

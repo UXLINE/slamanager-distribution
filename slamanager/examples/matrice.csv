@@ -1,0 +1,3 @@
+key;name;enabled;order;event;type;priority;status;category;calendar;unit;sla_tto;sla_ttr;ola_tto;ola_ttr;group
+incident-p1;Incident prioritaire;1;10;1;1;5;0;;24x7;minute;15;240;;;
+demande;Demande de service;1;20;1;2;0;0;;ticket;hour;;16;;;

@@ -1,0 +1,27 @@
+{
+    "name": "uxline/slamanager",
+    "description": "Gestion des référentiels SLA et OLA et de leur déploiement dans GLPI",
+    "type": "glpi-plugin",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Alexandre THEBAUD / UXLINE"
+        }
+    ],
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "squizlabs/php_codesniffer": "^3.13.6"
+    },
+    "scripts": {
+        "test": "@php tests/policy.php",
+        "cs": "@cs:psr12",
+        "cs:psr12": "phpcs --standard=phpcs.xml",
+        "analyse": "phpstan analyse --configuration=phpstan.neon"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

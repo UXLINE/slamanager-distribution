@@ -1,0 +1,10 @@
+parameters:
+    level: 1
+    paths:
+        - setup.php
+        - hook.php
+        - front
+        - inc
+        - src
+    bootstrapFiles:
+        - tests/analysis-bootstrap.php

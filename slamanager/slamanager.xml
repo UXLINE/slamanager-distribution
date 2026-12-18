@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <name>SLA/OLA Manager</name>
+  <key>slamanager</key>
+  <state>stable</state>
+  <description>
+    <short>
+      <en>Manage service commitments for GLPI tickets.</en>
+      <fr>Gérer les engagements de service des tickets GLPI.</fr>
+    </short>
+    <long>
+      <en>Import catalogs, review rules, simulate deployments and track service levels by entity.</en>
+      <fr>Importer des référentiels, vérifier les règles, simuler le déploiement et suivre les engagements par entité.</fr>
+    </long>
+  </description>
+  <homepage>https://github.com/UXLINE/slamanager-distribution</homepage>
+  <download>https://github.com/UXLINE/slamanager-distribution/releases/download/2.0.1/glpi-slamanager-2.0.1.tar.bz2</download>
+  <issues>https://github.com/UXLINE/slamanager-distribution/issues</issues>
+  <readme>https://raw.githubusercontent.com/UXLINE/slamanager-distribution/refs/heads/main/README.md</readme>
+  <authors>
+    <author>Alexandre THEBAUD / UXLINE</author>
+  </authors>
+  <versions>
+    <version>
+      <num>2.0.1</num>
+      <compatibility>^11.0 || ^12.0</compatibility>
+      <download_url>https://github.com/UXLINE/slamanager-distribution/releases/download/2.0.1/glpi-slamanager-2.0.1.tar.bz2</download_url>
+    </version>
+  </versions>
+  <langs><lang>fr_FR</lang></langs>
+  <license>GPL-3.0-or-later</license>
+  <tags><en><tag>SLA</tag><tag>OLA</tag></en><fr><tag>Engagements de service</tag><tag>Règles</tag></fr></tags>
+</root>

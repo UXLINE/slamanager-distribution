@@ -1,0 +1,22 @@
+# Historique des versions
+
+## 2.0.1 · 15 décembre 2026
+
+- Intitulés lisibles sur les tickets, avec nature de l’engagement, délai et unité. Les clés et révisions restent internes.
+- Aperçu des noms dans la simulation. Les engagements déjà publiés disposent d’un écran de confirmation distinct. Le renommage est journalisé et préserve les identifiants des engagements partagés lors d’un retour arrière.
+
+## 2.0.0 · 15 décembre 2026
+
+- Bibliothèque d’engagements récurrents et modèle d’incidents à quatre sévérités. Les anciennes bases gardent leurs propres noms et identifiants.
+- Import JSON ou CSV en brouillon, édition des règles, simulation puis publication. Contrôle du profil, de l’entité et de la révision. Export JSON soumis à une habilitation distincte.
+- Pilotage par objectif actif avec accès aux tickets, seuils personnalisables et palette des graphiques par entité.
+- Suivi de l’ordre des affectations, de la résolution au premier contact confirmée et des erreurs de qualification disponibles via Fields.
+- OLA du ticket dans GLPI 11 et OLA de groupe dans GLPI 12.
+
+### Mise à niveau
+
+Sauvegarder et remplacer le code en conservant la base. Ne pas désinstaller l’ancien plugin. Vérifier les droits de chaque profil et les calendriers. La reprise des modèles historiques reste volontaire. Les règles natives existantes ne sont pas republiées à l’installation.
+
+### Retour arrière
+
+Pour annuler une publication, utiliser l’historique du référentiel. Pour annuler une mise à niveau du logiciel, restaurer ensemble la sauvegarde de la base et la version précédente des fichiers pendant la fenêtre de maintenance. Une désactivation seule laisse les règles métier actives.

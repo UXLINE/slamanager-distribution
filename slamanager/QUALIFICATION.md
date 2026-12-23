@@ -1,6 +1,6 @@
-# Qualification de SLA/OLA Manager 2.0.1
+# Qualification de SLA/OLA Manager 2.0.2
 
-Version du 15 décembre 2026. Licence GPL-3.0-or-later. Les résultats d’exécution et l’empreinte du ZIP figurent dans le rapport de contrôle livré avec la version.
+Version du 23 décembre 2026. Licence GPL-3.0-or-later. Les empreintes des archives figurent dans le fichier SHA256SUMS de la publication.
 
 ## Reproduire les contrôles
 
@@ -46,6 +46,6 @@ php tests/severity.php
 
 Valider sur la préproduction cible le calendrier et les jours fériés, les priorités issues des collecteurs et formulaires, la coexistence des autres règles, les droits des profils réels, le comportement des réouvertures, les éventuels transferts simultanés et les performances sur le volume réel. Contrôler la reprise des modèles historiques et le retour arrière sur une sauvegarde restaurée avant déploiement.
 
-Le fichier slamanager.xml référence les archives de la version 2.0.1. Les liens GitHub nécessitent un accès au dépôt tant que celui-ci est privé. Le dossier autonome permet une revue hors ligne. Une inscription au catalogue public exige des URL accessibles et une démarche distincte auprès de GLPI.
+Vérifier que la balise `<logo>` de `slamanager.xml` donne accès sans authentification à la même image que `slamanager/logo.png` dans les deux archives. Vérifier le visuel avant installation dans le catalogue puis dans la liste des plugins installés. Une inscription au catalogue public exige des URL accessibles et une démarche distincte auprès de GLPI.
 
 [Documentation de développement GLPI](https://glpi-developer-documentation.readthedocs.io/en/latest/plugins/requirements.html) · [Publication](https://glpi-developer-documentation.readthedocs.io/en/latest/plugins/tutorial.html#publishing-your-plugin)

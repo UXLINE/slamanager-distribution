@@ -6,7 +6,7 @@ use GlpiPlugin\Slamanager\Dashboard;
 use GlpiPlugin\Slamanager\Menu;
 use GlpiPlugin\Slamanager\ProfileTab;
 
-const PLUGIN_SLAMANAGER_VERSION = '2.0.1';
+const PLUGIN_SLAMANAGER_VERSION = '2.0.2';
 
 function plugin_slamanager_web_dir(): string
 {
@@ -20,7 +20,7 @@ function plugin_version_slamanager(): array
         'name' => 'SLA/OLA Manager',
         'version' => PLUGIN_SLAMANAGER_VERSION,
         'author' => 'Alexandre THEBAUD / UXLINE',
-        'homepage' => 'https://github.com/UXLINE/slamanager',
+        'homepage' => 'https://github.com/UXLINE/slamanager-distribution',
         'license' => 'GPL-3.0-or-later',
         'requirements' => [
             'glpi' => ['min' => '11.0.0', 'max' => '13.0.0'],

@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 2.0.2 · 23 décembre 2026
+
+- Ajout du logo sur la fiche Marketplace et dans les deux archives installables pour GLPI 11 et 12.
+- Lien vers le dépôt public dans la fiche du plugin. Vérification du logo et du manifeste lors de la construction des archives.
+- Aucun changement des règles, des droits, des données ou des échéances.
+
 ## 2.0.1 · 15 décembre 2026
 
 - Intitulés lisibles sur les tickets, avec nature de l’engagement, délai et unité. Les clés et révisions restent internes.

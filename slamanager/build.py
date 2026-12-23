@@ -1,23 +1,45 @@
-"""Reproduce the two installable archives from the 2.0.1 source tree."""
+"""Reproduce the two installable archives from the 2.0.2 source tree."""
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import hashlib
 import io
 import tarfile
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '2.0.1'
+VERSION = '2.0.2'
 TARGET = ROOT / 'build'
 RUNTIME = {
-    'setup.php', 'hook.php', 'README.md', 'LICENSE', 'CHANGELOG.md', 'SECURITY.md',
+    'setup.php', 'hook.php', 'logo.png', 'README.md', 'LICENSE', 'CHANGELOG.md', 'SECURITY.md',
     'examples', 'front', 'inc', 'public', 'sql', 'src', 'templates',
 }
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def check_metadata(source):
+    logo = source['logo.png']
+    if not logo.startswith(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR') or not logo.endswith(b'IEND\xae\x42\x60\x82'):
+        raise ValueError('Invalid logo.png')
+    xml = source['slamanager.xml']
+    manifest = ET.fromstring(xml)
+    public = ROOT.parent / 'slamanager.xml'
+    if public.exists() and public.read_bytes() != xml:
+        raise ValueError('Public and packaged manifests differ')
+    repo = 'UXLINE/slamanager-distribution'
+    image = f'https://raw.githubusercontent.com/{repo}/refs/heads/main/slamanager/logo.png'
+    download = f'https://github.com/{repo}/releases/download/{VERSION}/glpi-slamanager-{VERSION}.tar.bz2'
+    if [tag.text for tag in manifest.findall('logo')] != [image]:
+        raise ValueError('Missing or inconsistent Marketplace logo')
+    if (manifest.findtext('key') != 'slamanager'
+            or manifest.findtext('versions/version/num') != VERSION
+            or manifest.findtext('download') != download
+            or manifest.findtext('versions/version/download_url') != download):
+        raise ValueError('Inconsistent Marketplace version or download')
 
 
 def assemble():
@@ -34,6 +56,7 @@ def assemble():
         source[name] = data
     if not RUNTIME.issubset({name.split('/')[0] for name in source}):
         raise ValueError('Incomplete release tree')
+    check_metadata(source)
     runtime = {name: data for name, data in source.items() if name.split('/')[0] in RUNTIME}
     runtime['MANIFEST.sha256'] = ''.join(
         f'{digest(data)}  {name}\n' for name, data in sorted(runtime.items())
@@ -50,11 +73,11 @@ def build():
         tar_path, 'x:bz2', format=tarfile.USTAR_FORMAT
     ) as tar_out:
         for name, data in sorted(files.items()):
-            entry = zipfile.ZipInfo(name, date_time=(2026, 12, 15, 12, 0, 0))
+            entry = zipfile.ZipInfo(name, date_time=(2026, 12, 23, 12, 0, 0))
             entry.external_attr = 0o100644 << 16
             zip_out.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
             member = tarfile.TarInfo(name)
-            member.size, member.mtime, member.mode = len(data), 1797336000, 0o644
+            member.size, member.mtime, member.mode = len(data), 1798027200, 0o644
             tar_out.addfile(member, io.BytesIO(data))
     with zipfile.ZipFile(zip_path) as archive, tarfile.open(tar_path) as tar:
         if {n: archive.read(n) for n in archive.namelist()} != files:

@@ -1,12 +1,12 @@
-# SLA/OLA Manager pour GLPI
+# <img src="logo.png" width="48" height="48" alt=""> SLA/OLA Manager pour GLPI
 
-Version 2.0.1 | GPL-3.0-or-later | Interface française
+Version 2.0.2 | GPL-3.0-or-later | Interface française
 
 Le plugin transforme des référentiels SLA et OLA en règles métier GLPI. Chaque entité dispose de ses propres référentiels, brouillons, publications, paramètres de pilotage et couleurs. Les calculs d’échéances et l’affectation des engagements sur les tickets restent gérés par GLPI.
 
-## Distribution 2.0.1
+## Distribution 2.0.2
 
-Pour installer, utiliser l’archive `slamanager-2.0.1.zip` ou `glpi-slamanager-2.0.1.tar.bz2` de la [version 2.0.1](https://github.com/UXLINE/slamanager/releases/tag/2.0.1). Les deux archives contiennent le même dossier `slamanager/`. Vérifier l’empreinte de l’archive avant extraction. Les sources de développement incluent aussi les tests, les outils de qualification et les captures du guide.
+Pour installer, utiliser l’archive `slamanager-2.0.2.zip` ou `glpi-slamanager-2.0.2.tar.bz2` de la [version 2.0.2](https://github.com/UXLINE/slamanager-distribution/releases/tag/2.0.2). Les deux archives contiennent le même dossier `slamanager/`. Vérifier l’empreinte de l’archive avant extraction. Les sources de développement incluent aussi les tests, les outils de qualification et les captures du guide.
 
 GLPI 11 et 12, interface centrale, version de PHP compatible avec le cœur GLPI (minimum du plugin 8.2). Aucun paquet Composer à installer en production. L’extension Fields reste facultative pour l’indicateur de qualification.
 

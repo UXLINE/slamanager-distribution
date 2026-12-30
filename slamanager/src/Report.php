@@ -103,7 +103,10 @@ final class Report
     public static function save(array $input): void
     {
         Access::require(Access::ADMIN, UPDATE);
-        $colors = $levels = $thresholds = [];
+        $colors = $thresholds = [];
+        if (($input['group_selector'] ?? null) !== 'ids') {
+            throw new \DomainException('Rechargez les paramètres avant de sélectionner les groupes.');
+        }
         foreach (self::SERIES as $k => $label) {
             $c = $input['colors'][$k] ?? '';
             if (!is_string($c) || ($c !== '' && !preg_match('/^#[a-f0-9]{6}$/iD', $c))) {
@@ -118,32 +121,23 @@ final class Report
             }
             $thresholds[$key] = $n;
         }
-        foreach ([1, 2, 3] as $level) {
-            foreach (explode("\n", (string) ($input['level' . $level] ?? '')) as $name) {
-                if (trim($name) === '') {
-                    continue;
-                }
-                $id = Native::resolve(Group::class, trim($name));
-                if (isset($levels[$id])) {
-                    throw new \DomainException('Un groupe peut appartenir à un seul niveau.');
-                }
-                $levels[$id] = $level;
-            }
-        }
-        Store::atomic(static function () use ($colors, $levels, $thresholds, $input) {
+        Store::atomic(static function () use ($colors, $thresholds, $input) {
             global $DB;
             $s = Store::class;
-            foreach (array_keys(self::settings()['levels']) as $gid) {
-                if (self::groupName((int) $gid) === null) {
-                    throw new \DomainException(
-                        'Les groupes configurés doivent être accessibles pour modifier ces paramètres.',
-                    );
-                }
-            }
-            if (!hash_equals(self::settingsHash(), (string) ($input['settings_hash'] ?? ''))) {
+            $current = self::settings();
+            if (!hash_equals(self::settingsHash($current), (string) ($input['settings_hash'] ?? ''))) {
                 throw new \DomainException('Les paramètres ont changé. Rechargez la page.');
             }
-            $limits = Measures::limits($input['limits'] ?? [], self::settings()['limits']);
+            $options = Native::supportGroups();
+            $preserved = [];
+            foreach (array_diff_key($current['levels'], $options) as $gid => $level) {
+                if (self::groupName((int) $gid) === null) {
+                    $preserved[$gid] = $level;
+                }
+            }
+            $editable = array_diff_key($current['levels'], $preserved);
+            $levels = self::selectedLevels($input, $options, $editable) + $preserved;
+            $limits = Measures::limits($input['limits'] ?? [], $current['limits']);
             $data = ['settings' => $s::json(compact('colors', 'levels', 'thresholds', 'limits'))];
             if ($s::rows($s::PREF, $s::scope())) {
                 $DB->update($s::PREF, $data, $s::scope());
@@ -153,9 +147,36 @@ final class Report
         });
     }
 
-    public static function settingsHash(): string
+    private static function selectedLevels(array $input, array $options, array $previous): array
     {
-        return hash('sha256', Store::json(self::settings()));
+        $levels = [];
+        foreach ([1, 2, 3] as $level) {
+            $selection = $input['level' . $level] ?? null;
+            if ($selection === '') {
+                continue; // An empty GLPI multiselect posts its hidden field.
+            }
+            if (!is_array($selection) || !array_is_list($selection)) {
+                throw new \DomainException('Sélection de groupes incomplète. Rechargez les paramètres.');
+            }
+            foreach ($selection as $id) {
+                if (
+                    (!is_int($id) && !is_string($id)) ||
+                    (!isset($options[$id]) && ($previous[$id] ?? null) !== $level)
+                ) {
+                    throw new \DomainException('Un groupe sélectionné est indisponible dans cette entité.');
+                }
+                if (isset($levels[$id])) {
+                    throw new \DomainException('Un groupe peut appartenir à un seul niveau.');
+                }
+                $levels[$id] = $level;
+            }
+        }
+        return $levels;
+    }
+
+    public static function settingsHash(?array $settings = null): string
+    {
+        return hash('sha256', Store::json($settings ?? self::settings()));
     }
 
     public static function groupName(int $id): ?string

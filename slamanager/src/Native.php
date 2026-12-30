@@ -37,6 +37,27 @@ final class Native
             : $scope;
     }
 
+    /** @return array<int, string> Assignable groups visible in the active entity. */
+    public static function supportGroups(): array
+    {
+        global $DB;
+        $rows = $DB->request([
+            'FROM' => Group::getTable(),
+            'WHERE' => self::visibleScope() + ['is_assign' => 1],
+            'ORDERBY' => ['completename', 'id'],
+        ]);
+        $options = [];
+        foreach ($rows as $row) {
+            $group = new Group();
+            $group->getFromResultSet($row);
+            $id = (int) $group->getID();
+            if ($group->can($id, READ)) {
+                $options[$id] = sprintf('%s (#%d)', $group->fields['completename'], $id);
+            }
+        }
+        return $options;
+    }
+
     public static function resolve(string $class, string $label): int
     {
         $field = $class === Calendar::class ? 'name' : 'completename';

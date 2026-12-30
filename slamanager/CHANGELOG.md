@@ -1,5 +1,13 @@
 # Historique des versions
 
+## 2.0.3 · 30 décembre 2026
+
+La version stable reprend le correctif des groupes support de la préversion 2.0.3-rc.1.
+
+- Trois sélecteurs multiples GLPI permettent de classer les groupes support en N1, N2 et N3. Le chemin du groupe et son identifiant distinguent les homonymes.
+- À la réouverture des paramètres, les sélecteurs affichent les groupes enregistrés pour l’entité active, y compris les classements des versions précédentes. Un groupe déjà classé garde son niveau après un renommage dans GLPI.
+- Un message précise les deux niveaux concernés si le même groupe est sélectionné deux fois. La saisie peut être corrigée avant enregistrement.
+
 ## 2.0.2 · 23 décembre 2026
 
 - Ajout du logo sur la fiche Marketplace et dans les deux archives installables pour GLPI 11 et 12.

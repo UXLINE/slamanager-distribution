@@ -1,4 +1,10 @@
-# Contrôles de la distribution 2.0.2
+# Contrôles de la distribution 2.0.3
+
+Les sélecteurs de la version stable reprennent le code de la préversion 2.0.3-rc.1. Sur GLPI 11.0.11, la recette de cette préversion a vérifié la mise à niveau depuis la 2.0.2, la conservation des seuils et des couleurs, puis la présélection des trois niveaux dans une nouvelle session. Les tests d’intégration sur GLPI 11.0.11 et 12.0.2 ont couvert les homonymes, le renommage, les changements d’entité et la conservation des classements déjà enregistrés.
+
+Le constructeur de la 2.0.3 vérifie la concordance du numéro de version dans le plugin et dans les deux manifestes XML, ainsi que l’identité des fichiers du ZIP et du TAR.BZ2. Les empreintes des archives figurent dans le fichier `SHA256SUMS` joint à la publication.
+
+## Historique de la version 2.0.2
 
 Le correctif du 23 décembre 2026 ajoute le logo de la Marketplace et celui des plugins installés. Dans le code PHP, seuls le numéro de version et le lien vers le dépôt public ont changé.
 

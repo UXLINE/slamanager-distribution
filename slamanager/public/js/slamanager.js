@@ -3,6 +3,34 @@
     'use strict';
     const root = document.querySelector('.slamanager');
     if (!root) return;
+    const settings = root.querySelector('[data-sla-settings]');
+    if (settings) {
+        const groupError = settings.querySelector('[data-sla-group-error]');
+        function validateLevels() {
+            const levelsByGroup = new Map();
+            for (const select of settings.querySelectorAll('select[data-sla-group-level]')) {
+                for (const option of select.selectedOptions) {
+                    if (levelsByGroup.has(option.value)) {
+                        groupError.textContent = `${option.text} est sélectionné en N${levelsByGroup.get(option.value)} et en N${select.dataset.slaGroupLevel}. Choisissez un seul niveau.`;
+                        groupError.hidden = false;
+                        return false;
+                    }
+                    levelsByGroup.set(option.value, select.dataset.slaGroupLevel);
+                }
+            }
+            groupError.hidden = true;
+            return true;
+        }
+        window.jQuery?.(settings).on('change', 'select[data-sla-group-level]', () => {
+            validateLevels();
+        });
+        settings.addEventListener('submit', event => {
+            if (!validateLevels()) {
+                event.preventDefault();
+                groupError.focus();
+            }
+        });
+    }
     const valid = color => /^#[0-9a-f]{6}$/i.test(color);
     const canvas = root.querySelector('[data-sla-chart]');
     function render() {

@@ -205,3 +205,125 @@ verify_slamanager(
     'nom lisible de la règle importée dans GLPI',
 );
 reject_slamanager(fn() => $workflow::previewLabels($id), 'aucun renommage en cas de dérive native');
+
+// Two assignable groups with the same full name must remain distinguishable.
+$localGroup = Group::getById($groups[0]);
+Session::changeActiveEntities(0, false);
+$rootSettings = PluginSlamanagerReport::settings();
+$parentGroup = (int) (new Group())->add([
+    'entities_id' => 0,
+    'name' => $localGroup->fields['name'],
+    'is_recursive' => 1,
+    'is_assign' => 1,
+]);
+verify_slamanager($parentGroup > 0, 'groupe homonyme récursif créé pour la recette');
+Session::changeActiveEntities($entity, false);
+$notAssignable = (int) (new Group())->add([
+    'entities_id' => $entity,
+    'name' => 'Observateurs ' . $run,
+    'is_assign' => 0,
+]);
+verify_slamanager($notAssignable > 0, 'groupe non attribuable créé pour la recette');
+$choices = PluginSlamanagerNative::supportGroups();
+verify_slamanager(
+    isset($choices[$groups[0]], $choices[$parentGroup]) &&
+        $choices[$groups[0]] !== $choices[$parentGroup] &&
+        str_contains($choices[$groups[0]], (string) $groups[0]) &&
+        str_contains($choices[$parentGroup], (string) $parentGroup) &&
+        !isset($choices[$notAssignable]),
+    'homonymes différenciés dans la sélection des groupes attribuables',
+);
+
+$report = PluginSlamanagerReport::class;
+$initial = $report::settings();
+$form = [
+    'group_selector' => 'ids',
+    'level1' => [(string) $groups[0]],
+    'level2' => [(string) $parentGroup],
+    'level3' => '',
+    'colors' => $initial['colors'],
+    'thresholds' => $initial['thresholds'],
+    'limits' => $initial['limits'],
+    'settings_hash' => $report::settingsHash(),
+    'complete' => '1',
+];
+$report::save($form);
+$savedLevels = $report::settings()['levels'];
+verify_slamanager(
+    count($savedLevels) === 2 &&
+        ($savedLevels[$groups[0]] ?? null) === 1 &&
+        ($savedLevels[$parentGroup] ?? null) === 2,
+    'enregistrement et relecture des deux homonymes dans des niveaux distincts',
+);
+
+$form['settings_hash'] = $report::settingsHash();
+$form['level1'] = '';
+$form['level3'] = [(string) $groups[0]];
+$report::save($form);
+$expected = [$parentGroup => 2, $groups[0] => 3];
+verify_slamanager($report::settings()['levels'] == $expected, 'déplacement du N1 au N3');
+Session::changeActiveEntities(0, false);
+verify_slamanager($report::settings() === $rootSettings, 'préférences de l’entité parente intactes');
+Session::changeActiveEntities($entity, false);
+verify_slamanager(
+    $report::settings()['levels'] == $expected,
+    'classement conservé après changement d’entité',
+);
+
+$form['settings_hash'] = $report::settingsHash();
+$oldHash = $form['settings_hash'];
+$incomplete = $form;
+unset($incomplete['level2']);
+reject_slamanager(fn() => $report::save($incomplete), 'niveau absent du formulaire refusé');
+$invalidGroups = [
+    'groupe déjà classé au N2' => [(string) $parentGroup],
+    'groupe non attribuable' => [(string) $notAssignable],
+    'identifiant invalide' => ['aucun'],
+];
+foreach ($invalidGroups as $reason => $invalidSelection) {
+    reject_slamanager(
+        fn() => $report::save(array_replace($form, ['level1' => $invalidSelection])),
+        $reason . ' refusé',
+    );
+}
+verify_slamanager($report::settingsHash() === $oldHash, 'classement intact après les refus');
+$report::save(array_replace($form, ['level2' => '', 'level3' => '']));
+verify_slamanager($report::settings()['levels'] === [], 'effacement explicite des trois niveaux');
+reject_slamanager(fn() => $report::save($form), 'ancienne sélection refusée après effacement');
+
+// Model preferences written by the previous version, including a group removed from GLPI.
+$legacy = $report::settings();
+$missingGroup = 2147483647;
+$legacy['levels'] = [$groups[0] => 1, $notAssignable => 2, $missingGroup => 3];
+$DB->update($store::PREF, ['settings' => $store::json($legacy)], $store::scope());
+$keep = array_replace($form, [
+    'settings_hash' => $report::settingsHash(),
+    'level1' => [(string) $groups[0]],
+    'level2' => [(string) $notAssignable],
+    'level3' => '',
+]);
+$report::save($keep);
+verify_slamanager($report::settings()['levels'] == $legacy['levels'], 'reprise des niveaux de la version précédente');
+$keep['settings_hash'] = $report::settingsHash();
+reject_slamanager(
+    fn() => $report::save(array_replace($keep, ['level2' => '', 'level3' => [(string) $notAssignable]])),
+    'reclassement d’un groupe devenu non attribuable refusé',
+);
+reject_slamanager(
+    fn() => $report::save(array_replace($keep, ['level1' => [(string) $missingGroup]])),
+    'identifiant devenu inaccessible protégé',
+);
+$report::save(array_replace($keep, ['level1' => [(string) $parentGroup], 'level2' => '']));
+verify_slamanager(
+    $report::settings()['levels'] == [$parentGroup => 1, $missingGroup => 3],
+    'groupe visible modifié et groupe non attribuable retiré en conservant le classement inaccessible',
+);
+$renamed = 'Assistance renommée ' . $run;
+Session::changeActiveEntities(0, false);
+verify_slamanager((new Group())->update(['id' => $parentGroup, 'name' => $renamed]), 'groupe renommé dans GLPI');
+Session::changeActiveEntities($entity, false);
+verify_slamanager(
+    str_contains(PluginSlamanagerNative::supportGroups()[$parentGroup], $renamed) &&
+        $report::settings()['levels'][$parentGroup] === 1,
+    'classement conservé après renommage dans GLPI',
+);

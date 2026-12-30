@@ -1,4 +1,4 @@
-"""Reproduce the two installable archives from the 2.0.2 source tree."""
+"""Reproduce the two installable archives from the source tree."""
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import hashlib
@@ -9,7 +9,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '2.0.2'
+VERSION = '2.0.3-rc.1'
+# The Marketplace lists the latest public release until the candidate is published.
+MARKETPLACE_VERSION = '2.0.2' if '-rc.' in VERSION else VERSION
 TARGET = ROOT / 'build'
 RUNTIME = {
     'setup.php', 'hook.php', 'logo.png', 'README.md', 'LICENSE', 'CHANGELOG.md', 'SECURITY.md',
@@ -22,6 +24,8 @@ def digest(data):
 
 
 def check_metadata(source):
+    if f"const PLUGIN_SLAMANAGER_VERSION = '{VERSION}';".encode() not in source['setup.php']:
+        raise ValueError('Inconsistent plugin package version')
     logo = source['logo.png']
     if not logo.startswith(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR') or not logo.endswith(b'IEND\xae\x42\x60\x82'):
         raise ValueError('Invalid logo.png')
@@ -32,11 +36,12 @@ def check_metadata(source):
         raise ValueError('Public and packaged manifests differ')
     repo = 'UXLINE/slamanager-distribution'
     image = f'https://raw.githubusercontent.com/{repo}/refs/heads/main/slamanager/logo.png'
-    download = f'https://github.com/{repo}/releases/download/{VERSION}/glpi-slamanager-{VERSION}.tar.bz2'
+    download = (f'https://github.com/{repo}/releases/download/{MARKETPLACE_VERSION}/'
+                f'glpi-slamanager-{MARKETPLACE_VERSION}.tar.bz2')
     if [tag.text for tag in manifest.findall('logo')] != [image]:
         raise ValueError('Missing or inconsistent Marketplace logo')
     if (manifest.findtext('key') != 'slamanager'
-            or manifest.findtext('versions/version/num') != VERSION
+            or manifest.findtext('versions/version/num') != MARKETPLACE_VERSION
             or manifest.findtext('download') != download
             or manifest.findtext('versions/version/download_url') != download):
         raise ValueError('Inconsistent Marketplace version or download')

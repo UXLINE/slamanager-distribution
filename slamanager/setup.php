@@ -6,7 +6,7 @@ use GlpiPlugin\Slamanager\Dashboard;
 use GlpiPlugin\Slamanager\Menu;
 use GlpiPlugin\Slamanager\ProfileTab;
 
-const PLUGIN_SLAMANAGER_VERSION = '2.0.2';
+const PLUGIN_SLAMANAGER_VERSION = '2.0.3-rc.1';
 
 function plugin_slamanager_web_dir(): string
 {

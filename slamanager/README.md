@@ -1,12 +1,12 @@
 # <img src="logo.png" width="48" height="48" alt=""> SLA/OLA Manager pour GLPI
 
-Version 2.0.2 | GPL-3.0-or-later | Interface française
+Version de préproduction 2.0.3-rc.1 | GPL-3.0-or-later | Interface française
 
 Le plugin transforme des référentiels SLA et OLA en règles métier GLPI. Chaque entité dispose de ses propres référentiels, brouillons, publications, paramètres de pilotage et couleurs. Les calculs d’échéances et l’affectation des engagements sur les tickets restent gérés par GLPI.
 
-## Distribution 2.0.2
+## Installation en préproduction
 
-Pour installer, utiliser l’archive `slamanager-2.0.2.zip` ou `glpi-slamanager-2.0.2.tar.bz2` de la [version 2.0.2](https://github.com/UXLINE/slamanager-distribution/releases/tag/2.0.2). Les deux archives contiennent le même dossier `slamanager/`. Vérifier l’empreinte de l’archive avant extraction. Les sources de développement incluent aussi les tests, les outils de qualification et les captures du guide.
+Utiliser l’archive `slamanager-2.0.3-rc.1.zip` ou `glpi-slamanager-2.0.3-rc.1.tar.bz2`. Les deux archives contiennent le même dossier `slamanager/`. Suivre la procédure de mise à niveau ci-dessous. La [version publique 2.0.2](https://github.com/UXLINE/slamanager-distribution/releases/tag/2.0.2) reste disponible.
 
 GLPI 11 et 12, interface centrale, version de PHP compatible avec le cœur GLPI (minimum du plugin 8.2). Aucun paquet Composer à installer en production. L’extension Fields reste facultative pour l’indicateur de qualification.
 
@@ -132,7 +132,7 @@ Dans **Paramètres**, les seuils communs sont 90 %, 75 % et 50 %. Un taux égal 
 
 - **FCR confirmé**. Le numérateur compte les solutions uniques explicitement acceptées par un demandeur distinct de l’auteur, sans autre réponse publique, refus ou réouverture observée. Le dénominateur est le nombre de tickets résolus visibles. En l’absence de tout cas interprétable, le taux reste indisponible. Les tickets sans confirmation et ceux avec échanges ou réouverture sont consultables séparément. La mesure concerne les échanges tracés dans GLPI. Aucun champ FCR à saisir.
 - **Taux d’escalade erronée**. Le plugin recherche un seul champ actif de type Oui/Non portant le libellé Erreur de qualification dans un bloc Fields de Ticket visible pour le profil et l’entité. Il divise le nombre de Oui par le nombre de Oui et de Non parmi les tickets transférés entre groupes distincts. Une valeur par défaut Non enregistrée par Fields compte comme Non. Une valeur absente reste à qualifier. Sans droit de lecture, en cas d’ambiguïté ou sans Fields, le taux reste indisponible. Vérifier la configuration et le type du champ existant avant la recette.
-- **N1**. Configurer les groupes dans Paramètres. Les parcours simultanés ou incomplets sont exclus des calculs de transfert. Le retour au groupe initial constitue un indicateur séparé.
+- **Groupes N1, N2 et N3**. Dans **Paramètres > Groupes support**, rechercher les groupes attribuables par nom ou par identifiant GLPI. Choisir les groupes de chaque niveau, puis cliquer sur **Enregistrer les paramètres**. Le classement est propre à l’entité active. Le numéro affiché distingue les groupes homonymes et permet de conserver le classement après un renommage. Les parcours simultanés ou incomplets sont exclus des calculs de transfert. Le retour au groupe initial constitue un indicateur séparé.
 
 ## Graphiques
 

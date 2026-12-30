@@ -15,13 +15,18 @@
     </long>
   </description>
   <homepage>https://github.com/UXLINE/slamanager-distribution</homepage>
-  <download>https://github.com/UXLINE/slamanager-distribution/releases/download/2.0.2/glpi-slamanager-2.0.2.tar.bz2</download>
+  <download>https://github.com/UXLINE/slamanager-distribution/releases/download/2.0.3/glpi-slamanager-2.0.3.tar.bz2</download>
   <issues>https://github.com/UXLINE/slamanager-distribution/issues</issues>
   <readme>https://raw.githubusercontent.com/UXLINE/slamanager-distribution/refs/heads/main/README.md</readme>
   <authors>
     <author>Alexandre THEBAUD / UXLINE</author>
   </authors>
   <versions>
+    <version>
+      <num>2.0.3</num>
+      <compatibility>^11.0 || ^12.0</compatibility>
+      <download_url>https://github.com/UXLINE/slamanager-distribution/releases/download/2.0.3/glpi-slamanager-2.0.3.tar.bz2</download_url>
+    </version>
     <version>
       <num>2.0.2</num>
       <compatibility>^11.0 || ^12.0</compatibility>

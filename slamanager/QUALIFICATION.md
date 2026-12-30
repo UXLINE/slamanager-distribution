@@ -1,6 +1,6 @@
-# Qualification de SLA/OLA Manager 2.0.2
+# Qualification de SLA/OLA Manager 2.0.3
 
-Version du 23 décembre 2026. Licence GPL-3.0-or-later. Les empreintes des archives figurent dans le fichier SHA256SUMS de la publication.
+Version du 30 décembre 2026. Licence GPL-3.0-or-later. Les empreintes des archives figurent dans le fichier SHA256SUMS de la publication.
 
 ## Reproduire les contrôles
 
@@ -40,6 +40,7 @@ php tests/severity.php
 | Incidents par sévérité | Quatre sévérités pour les origines mail et portail, sept objectifs, exclusion des demandes, changement S1 vers S4 et inverse. |
 | Intitulés | Vérifier les délais et unités d’un nouvel engagement. Pour la reprise, utiliser une base publiée en 2.0.0, vérifier les échéances du ticket et les identifiants avant et après confirmation et rejouer le retour arrière. |
 | Tuiles et seuils | Vérification de l’identifiant, de l’origine, des tickets filtrés et du rejet des seuils inversés. |
+| Groupes support | Enregistrer deux homonymes dans des niveaux différents, puis rouvrir les paramètres après reconnexion et changement d’entité. Vérifier la reprise des identifiants de la 2.0.2 et le maintien du niveau après renommage. |
 | Qualité | Cas FCR sur données de test, affectation simultanée, transfert ordonné et lecture Fields selon le profil. |
 
 ## Avant validation

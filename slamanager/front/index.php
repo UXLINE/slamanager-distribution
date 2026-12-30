@@ -208,7 +208,9 @@ try {
         } else {
             throw new \DomainException('Opération ou confirmation manquante.');
         }
-        Session::addMessageAfterRedirect('Modification enregistrée.');
+        Session::addMessageAfterRedirect(
+            $op === 'settings' ? 'Paramètres de l’entité enregistrés.' : 'Modification enregistrée.',
+        );
         Html::redirect($url . '?' . http_build_query(['page' => $page, 'id' => $id]));
     } elseif ($_SERVER['REQUEST_METHOD'] !== 'GET') {
         throw new \DomainException('Méthode non prise en charge.');
@@ -343,19 +345,27 @@ try {
     }
     if ($page === 'settings') {
         $prefs = $report::settings();
+        $groupOptions = Native::supportGroups();
         $levels = [1 => [], 2 => [], 3 => []];
-        foreach ($prefs['levels'] as $gid => $l) {
-            $name = $report::groupName((int) $gid);
-            if ($name !== null) {
-                $levels[$l][] = $name;
-            } else {
-                $view['can_config'] = false;
+        $optionsByLevel = array_fill(1, 3, $groupOptions);
+        $view['restricted_groups'] = false;
+        foreach ($prefs['levels'] as $gid => $level) {
+            if (!isset($groupOptions[$gid])) {
+                $name = $report::groupName((int) $gid);
+                if ($name === null) {
+                    $view['restricted_groups'] = true;
+                    continue;
+                }
+                // Keep a previously selected group removable if it leaves the assignable list.
+                $optionsByLevel[$level][$gid] = sprintf('%s (#%d, hors sélection)', $name, $gid);
             }
+            $levels[$level][] = (int) $gid;
         }
         $view['prefs'] = $prefs;
         $view['tiles'] = Measures::tiles(0);
+        $view['group_options'] = $optionsByLevel;
         $view['levels'] = $levels;
-        $view['settings_hash'] = $report::settingsHash();
+        $view['settings_hash'] = $report::settingsHash($prefs);
     }
 } catch (\Glpi\Exception\RedirectException $e) {
     throw $e;
